@@ -1,0 +1,2023 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mario Prototype Benchmarks</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-base: #080d1a;
+      --bg-surface: #101726;
+      --bg-card: #162032;
+      --bg-card-hover: #1e2b44;
+      --bg-drawer: #0f1624;
+      --border-color: rgba(255, 255, 255, 0.06);
+      --border-color-focus: rgba(99, 102, 241, 0.4);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      
+      --accent: #6366f1; /* Indigo */
+      --accent-hover: #4f46e5;
+      --accent-glow: rgba(99, 102, 241, 0.15);
+      
+      --pass: #10b981;
+      --pass-bg: rgba(16, 185, 129, 0.1);
+      --fail: #ef4444;
+      --fail-bg: rgba(239, 68, 68, 0.1);
+      --partial: #f59e0b;
+      --partial-bg: rgba(245, 158, 11, 0.1);
+      --untested: #6b7280;
+      --untested-bg: rgba(107, 114, 128, 0.1);
+      
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.3);
+      --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.4);
+      
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: 'Outfit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+      padding-bottom: 60px;
+      overflow-x: hidden;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-base);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--bg-card);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--bg-card-hover);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px 24px;
+    }
+
+    /* Header Styling */
+    header {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 32px;
+    }
+    
+    @media (min-width: 768px) {
+      header {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    .header-title-area h1 {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .retro-badge {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 9px;
+      background: #ef4444;
+      color: white;
+      padding: 2px 6px;
+      border-radius: 3px;
+      box-shadow: 2px 2px 0px #991b1b;
+      margin-left: 8px;
+      letter-spacing: 0;
+      display: inline-block;
+      -webkit-text-fill-color: initial;
+    }
+
+    .header-title-area p {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Button Styling */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid transparent;
+      outline: none;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+    }
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--bg-card);
+      border-color: var(--border-color);
+    }
+    .btn-secondary:hover {
+      background-color: var(--bg-card-hover);
+      border-color: var(--text-dim);
+    }
+
+    .btn-danger {
+      background-color: var(--fail-bg);
+      color: var(--fail);
+      border-color: rgba(239, 68, 68, 0.2);
+    }
+    .btn-danger:hover {
+      background-color: var(--fail);
+      color: white;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+
+    /* Notice Banner for File Protocol */
+    .banner {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.12) 0%, rgba(245, 158, 11, 0.03) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 24px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+
+    .banner-icon {
+      color: var(--partial);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .banner-content h4 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #ffedd5;
+      margin-bottom: 4px;
+    }
+
+    .banner-content p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .banner-content code {
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: #ffd699;
+    }
+
+    /* Quick Instruction Card */
+    .info-panel {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      cursor: pointer;
+    }
+
+    .info-panel-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 1.05rem;
+    }
+
+    .info-panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .info-panel-content {
+      margin-top: 16px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border-color);
+      padding-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 768px) {
+      .info-panel-content {
+        grid-template-columns: 2fr 1fr;
+      }
+    }
+
+    .instruction-list {
+      list-style-type: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .instruction-list li {
+      position: relative;
+      padding-left: 20px;
+    }
+
+    .instruction-list li::before {
+      content: "•";
+      position: absolute;
+      left: 6px;
+      color: var(--accent);
+      font-weight: bold;
+    }
+
+    /* Grid layout for Cards */
+    .grid-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 24px;
+    }
+
+    .dashboard-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .dashboard-summary {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .dashboard-summary strong {
+      color: var(--text-main);
+    }
+
+    .dashboard-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .filter-input,
+    .filter-select {
+      min-height: 40px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-main);
+      font: inherit;
+      font-size: 0.9rem;
+      padding: 8px 12px;
+      outline: none;
+    }
+
+    .filter-input {
+      width: min(320px, 72vw);
+    }
+
+    .filter-input:focus,
+    .filter-select:focus {
+      border-color: var(--accent);
+    }
+
+    /* Card Design */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      transition: var(--transition);
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(99, 102, 241, 0.25);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.4), 0 0 1px 1px rgba(99, 102, 241, 0.1);
+      z-index: 5;
+    }
+
+    /* Screenshot Area */
+    .card-preview {
+      width: 100%;
+      height: 180px;
+      background-color: rgba(0, 0, 0, 0.3);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-bottom: 1px solid var(--border-color);
+      overflow: hidden;
+      border-radius: 15px 15px 0 0;
+    }
+
+    .card-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: var(--transition);
+    }
+
+    .card:hover .card-preview img {
+      transform: scale(1.03);
+    }
+
+    .screenshot-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-dim);
+      font-size: 0.8rem;
+      text-align: center;
+      padding: 24px;
+    }
+
+    .screenshot-placeholder svg {
+      width: 40px;
+      height: 40px;
+      stroke: var(--text-dim);
+    }
+
+    .card-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      gap: 16px;
+    }
+
+    .card-header-area {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .card-subtitle {
+      font-size: 0.75rem;
+      font-family: monospace;
+      color: var(--text-dim);
+    }
+
+    /* Badges section */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-item {
+      background: rgba(0, 0, 0, 0.15);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .metric-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .note-indicator {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(147, 197, 253, 0.2);
+      border-radius: 50%;
+      cursor: help;
+      flex-shrink: 0;
+    }
+
+    .note-indicator:hover,
+    .note-indicator:focus-visible {
+      color: white;
+      background: var(--accent);
+      outline: none;
+    }
+
+    .note-tooltip {
+      position: absolute;
+      z-index: 20;
+      left: 50%;
+      bottom: calc(100% + 10px);
+      width: max-content;
+      max-width: min(300px, 75vw);
+      padding: 10px 12px;
+      color: var(--text-main);
+      background: #070b13;
+      border: 1px solid rgba(147, 197, 253, 0.25);
+      border-radius: 8px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.8rem;
+      font-weight: 400;
+      line-height: 1.5;
+      text-align: left;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      transform: translate(-50%, 4px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease;
+    }
+
+    .note-tooltip::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      border: 6px solid transparent;
+      border-top-color: #070b13;
+      transform: translateX(-50%);
+    }
+
+    .note-indicator:hover .note-tooltip,
+    .note-indicator:focus-visible .note-tooltip {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .status-badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-pass {
+      color: var(--pass);
+      background-color: var(--pass-bg);
+    }
+    .badge-fail {
+      color: var(--fail);
+      background-color: var(--fail-bg);
+    }
+    .badge-partial {
+      color: var(--partial);
+      background-color: var(--partial-bg);
+    }
+    .badge-untested {
+      color: var(--untested);
+      background-color: var(--untested-bg);
+    }
+
+    /* Memo notes container */
+    .card-memos {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 70px;
+      max-height: 100px;
+      overflow-y: auto;
+      word-break: break-word;
+    }
+
+    .card-memos-empty {
+      color: var(--text-dim);
+      font-style: italic;
+    }
+
+    .card-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: auto;
+      border-top: 1px solid var(--border-color);
+      padding: 16px 20px 20px 20px;
+      border-radius: 0 0 15px 15px;
+    }
+
+    .card-footer .btn {
+      flex: 1;
+      justify-content: center;
+    }
+
+    /* Sidebar / Workspace Drawer Style */
+    .drawer-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .drawer-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 1300px;
+      height: 100%;
+      background-color: var(--bg-drawer);
+      box-shadow: var(--shadow-lg);
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-overlay.active .drawer {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: rgba(22, 32, 50, 0.3);
+    }
+
+    .drawer-title-area {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-title-area h2 {
+      font-size: 1.3rem;
+      font-weight: 700;
+    }
+
+    .drawer-title-area span {
+      font-size: 0.8rem;
+      font-family: monospace;
+      color: var(--accent);
+    }
+
+    .drawer-close {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drawer-close:hover {
+      background: var(--bg-card);
+      color: var(--text-main);
+    }
+
+    /* Workspace Content Grid */
+    .drawer-content {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+      overflow: hidden;
+    }
+
+    @media (min-width: 992px) {
+      .drawer-content {
+        flex-direction: row;
+      }
+    }
+
+    /* Left pane: p5.js Iframe Game Player */
+    .drawer-preview-pane {
+      flex: 3;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    @media (min-width: 992px) {
+      .drawer-preview-pane {
+        border-bottom: none;
+        border-right: 1px solid var(--border-color);
+      }
+    }
+
+    .preview-toolbar {
+      padding: 10px 16px;
+      background: #111622;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .preview-info {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--untested);
+    }
+
+    .status-dot.active {
+      background-color: var(--pass);
+      box-shadow: 0 0 8px var(--pass);
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .iframe-wrapper {
+      flex-grow: 1;
+      position: relative;
+      background-color: #0c0f16;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 16px;
+    }
+
+    .iframe-wrapper iframe {
+      width: 100%;
+      height: 100%;
+      max-width: 960px; /* Target canvas sizes are usually smaller */
+      max-height: 600px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      background-color: #222;
+      box-shadow: var(--shadow-md);
+      transition: var(--transition);
+    }
+
+    /* Fullscreen mode inside drawer */
+    .iframe-wrapper.fullscreen iframe {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 0;
+      border: none;
+    }
+
+    /* Right pane: Review and Edit Details */
+    .drawer-edit-pane {
+      flex: 2;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      background-color: var(--bg-surface);
+    }
+
+    .section-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Edit metrics layout */
+    .edit-metric-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .edit-metric-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .edit-metric-label {
+      font-weight: 600;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-select {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .status-select:focus {
+      border-color: var(--accent);
+    }
+
+    .notes-textarea {
+      width: 100%;
+      background-color: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      color: var(--text-main);
+      padding: 10px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      resize: vertical;
+      min-height: 60px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .notes-textarea:focus {
+      border-color: var(--accent);
+      background-color: rgba(0, 0, 0, 0.35);
+    }
+
+    .spec-checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 0;
+    }
+
+    .checklist-item input {
+      margin-top: 4px;
+      cursor: pointer;
+      accent-color: var(--accent);
+    }
+
+    .checklist-item.checked {
+      color: var(--text-main);
+      text-decoration: line-through rgba(255, 255, 255, 0.15);
+    }
+
+    .general-memos-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .memos-textarea {
+      width: 100%;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      color: var(--text-main);
+      padding: 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      resize: vertical;
+      min-height: 120px;
+      outline: none;
+      transition: var(--transition);
+    }
+
+    .memos-textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .drawer-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      border-top: 1px solid var(--border-color);
+      padding: 16px 24px;
+      background-color: rgba(22, 32, 50, 0.2);
+    }
+
+    /* Modal Styling for Configuration Export */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 2000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 800px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      flex-direction: column;
+      max-height: 90vh;
+      overflow: hidden;
+      transform: scale(0.95);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .modal-overlay.active .modal {
+      transform: scale(1);
+    }
+
+    .modal-header {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-header h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-instruction {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .json-container {
+      position: relative;
+      background-color: #0b0f17;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      overflow: auto;
+    }
+
+    .json-code {
+      font-family: 'SFMono-Regular', Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.8rem;
+      color: #93c5fd;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    .prompt-code {
+      margin: 0;
+      color: var(--text-main);
+      font-family: 'SFMono-Regular', Consolas, "Liberation Mono", Menlo, monospace;
+      font-size: 0.85rem;
+      line-height: 1.7;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+
+    .copy-btn:hover {
+      background: var(--bg-card-hover);
+      color: var(--text-main);
+    }
+
+    .modal-footer {
+      padding: 16px 24px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    /* CSS helper class to hide elements */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Pulse animation for pending changes badge */
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+    .pulse-warning {
+      color: var(--partial);
+      animation: pulse 2s infinite;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: auto;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Notice Banner for File Protocol -->
+    <div id="file-protocol-banner" class="banner hidden">
+      <div class="banner-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="banner-content">
+        <h4>ローカルファイルプロトコル (file://) で実行中です</h4>
+        <p>ブラウザのセキュリティ制限(CORS)により、<code>benchmarks.json</code>の動的読み込みがブロックされる場合があります。その場合は、下記コマンドでローカル開発サーバーを起動するか、右上の「Export Config」から保存済みのJSONデータを手動で読み込んでください。</p>
+        <p style="margin-top: 6px;"><code style="cursor: pointer;" onclick="navigator.clipboard.writeText('python3 -m http.server 8000')">python3 -m http.server 8000</code> または VS Codeの Live Server 等の利用を推奨します。</p>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header>
+      <div class="header-title-area">
+        <h1>Mario AI Benchmarks <span class="retro-badge">PROT-B</span></h1>
+        <p>さまざまな AI モデルによって生成された、マリオ風ゲームプロトタイプの評価と比較ダッシュボード</p>
+      </div>
+      <div class="header-actions">
+        <span id="unsaved-badge" class="pulse-warning hidden">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          未保存の変更がブラウザ内にあります
+        </span>
+        <button class="btn btn-secondary" onclick="openInstructions()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+          アップデート手順
+        </button>
+        <button class="btn btn-secondary" onclick="openExportModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Export Config
+        </button>
+        <button class="btn btn-danger btn-sm" onclick="clearStorage()" title="ブラウザのローカル変更をリセットしてJSONファイルのデータに戻します。">
+          リセット
+        </button>
+      </div>
+    </header>
+
+    <!-- Specs Summary Block -->
+    <div class="info-panel">
+      <div class="info-panel-header" onclick="toggleInfoPanel()">
+        <div class="info-panel-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <span>評価要件および基本仕様 (`prompt.md` より抜粋)</span>
+        </div>
+        <div class="info-panel-actions">
+          <button class="btn btn-secondary btn-sm" type="button" onclick="event.stopPropagation(); openPromptModal()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            prompt.md を全文表示
+          </button>
+          <div id="info-toggle-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </div>
+        </div>
+      </div>
+      <div id="info-panel-content" class="info-panel-content">
+        <div>
+          <h4 style="color: var(--accent); margin-bottom: 10px;">マリオプロトタイプの主な要件：</h4>
+          <ul class="instruction-list">
+            <li><strong>プレイヤー:</strong> 赤いキャラクター。左右移動、スペース/↑でジャンプ。</li>
+            <li><strong>ゲーム要素:</strong> コイン取得 (+100点)、敵を上から踏んで倒す (+200点)。</li>
+            <li><strong>ゲームオーバー:</strong> 敵に横から触れるとアウト。R キーで即座にリスタート。</li>
+            <li><strong>クリア条件:</strong> 右端の旗に触れるとクリア。</li>
+            <li><strong>構成画面:</strong> スタート画面（操作説明・シリアル接続ボタン）、プレイ画面（スコア・シリアル状態表示）、クリア画面、ゲームオーバー画面。</li>
+          </ul>
+        </div>
+        <div>
+          <h4 style="color: var(--accent); margin-bottom: 10px;">シリアル通信の要件：</h4>
+          <ul class="instruction-list">
+            <li><code>TetsuakiBaba/p5.serial</code> を利用 (Baud: 115200)。</li>
+            <li><code>left,right,jump</code> の CSV 形式で 1 の時に入力を検知。</li>
+            <li>毎フレーム接続状態 (CONNECTED / DISCONNECTED) を表示。</li>
+            <li>Arduino の A0 (左右アナログ値: 0〜200右, 800〜1023左) と D6 (HIGHでジャンプ)。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="dashboard-toolbar" aria-label="ベンチマークの検索と絞り込み">
+      <p id="dashboard-summary" class="dashboard-summary" aria-live="polite"></p>
+      <div class="dashboard-filters">
+        <input id="benchmark-search" class="filter-input" type="search" placeholder="モデル名・フォルダ名・メモを検索" aria-label="ベンチマークを検索">
+        <select id="benchmark-status-filter" class="filter-select" aria-label="評価ステータスで絞り込み">
+          <option value="all">すべてのステータス</option>
+          <option value="pass">Pass を含む</option>
+          <option value="partial">Partial を含む</option>
+          <option value="fail">Fail を含む</option>
+          <option value="untested">Untested を含む</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Cards Grid -->
+    <div id="benchmarks-grid" class="grid-container">
+      <!-- Cards will be dynamically injected here -->
+      <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+        データをロードしています...
+      </div>
+    </div>
+  </div>
+
+  <!-- Workspace Drawer (Play & Edit Panel) -->
+  <div id="workspace-drawer" class="drawer-overlay">
+    <div class="drawer">
+      <div class="drawer-header">
+        <div class="drawer-title-area">
+          <h2 id="drawer-model-name">Model Name</h2>
+          <span id="drawer-model-id">./model-id</span>
+        </div>
+        <button class="drawer-close" onclick="closeDrawer()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      
+      <div class="drawer-content">
+        <!-- Left: p5.js game player -->
+        <div class="drawer-preview-pane">
+          <div class="preview-toolbar">
+            <div class="preview-info">
+              <span class="status-dot active"></span>
+              <span>テスト実行環境 (IFrame)</span>
+            </div>
+            <div class="preview-actions">
+              <button class="btn btn-secondary btn-sm" onclick="reloadIframe()" title="ゲームをリロード">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+                リロード
+              </button>
+              <button id="fullscreen-btn" class="btn btn-secondary btn-sm" onclick="toggleFullscreen()" title="全画面表示">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                フィット表示
+              </button>
+              <a id="external-link" href="#" target="_blank" class="btn btn-secondary btn-sm" title="別タブで開く">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                別タブで開く
+              </a>
+            </div>
+          </div>
+          
+          <div id="iframe-container" class="iframe-wrapper">
+            <!-- Iframe will be injected here on open -->
+          </div>
+        </div>
+        
+        <!-- Right: evaluation and notes -->
+        <div class="drawer-edit-pane">
+          <div>
+            <div class="section-title">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              評価項目の編集
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+              <!-- Keyboard Controls -->
+              <div class="edit-metric-group">
+                <div class="edit-metric-header">
+                  <div class="edit-metric-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" ry="2"/><line x1="6" y1="8" x2="6" y2="8"/><line x1="10" y1="8" x2="10" y2="8"/><line x1="14" y1="8" x2="14" y2="8"/><line x1="18" y1="8" x2="18" y2="8"/><line x1="6" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="18" y2="12"/><line x1="7" y1="16" x2="17" y2="16"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+                    キーボード操作
+                  </div>
+                  <select id="edit-keyboard-status" class="status-select">
+                    <option value="untested">Untested</option>
+                    <option value="pass">Pass</option>
+                    <option value="partial">Partial</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+                <textarea id="edit-keyboard-notes" class="notes-textarea" placeholder="キーボード操作に関する詳細メモ (例: 左右移動は可能だがジャンプが高すぎる等)"></textarea>
+              </div>
+
+              <!-- Serial Controls -->
+              <div class="edit-metric-group">
+                <div class="edit-metric-header">
+                  <div class="edit-metric-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M8 21V7a4 4 0 0 1 8 0v14"/></svg>
+                    シリアル操作 (Arduino)
+                  </div>
+                  <select id="edit-serial-status" class="status-select">
+                    <option value="untested">Untested</option>
+                    <option value="pass">Pass</option>
+                    <option value="partial">Partial</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+                <textarea id="edit-serial-notes" class="notes-textarea" placeholder="シリアル通信接続および制御に関する詳細メモ (例: 接続ボタンから正常接続、Arduino入力で移動できたか等)"></textarea>
+              </div>
+
+              <!-- Basic Specs -->
+              <div class="edit-metric-group">
+                <div class="edit-metric-header">
+                  <div class="edit-metric-label">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                    基本仕様の準拠
+                  </div>
+                  <select id="edit-basic-status" class="status-select">
+                    <option value="untested">Untested</option>
+                    <option value="pass">Pass</option>
+                    <option value="partial">Partial</option>
+                    <option value="fail">Fail</option>
+                  </select>
+                </div>
+                <textarea id="edit-basic-notes" class="notes-textarea" placeholder="仕様要件の満たし具合に関するメモ (例: コイン加点、踏みつけ、ゲームオーバーが正常動作したか等)"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Spec Check List helper -->
+          <div>
+            <div class="section-title">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+              仕様チェックリスト (評価目安)
+            </div>
+            <div class="spec-checklist">
+              <label class="checklist-item" onclick="toggleChecklistItem(this)">
+                <input type="checkbox" id="chk-red-char">
+                <span>プレイヤーが赤いキャラクターである</span>
+              </label>
+              <label class="checklist-item" onclick="toggleChecklistItem(this)">
+                <input type="checkbox" id="chk-move-jump">
+                <span>左右移動・スペースまたは↑キーでジャンプができる</span>
+              </label>
+              <label class="checklist-item" onclick="toggleChecklistItem(this)">
+                <input type="checkbox" id="chk-coin">
+                <span>コイン取得で +100点加算される</span>
+              </label>
+              <label class="checklist-item" onclick="toggleChecklistItem(this)">
+                <input type="checkbox" id="chk-enemy-stomp">
+                <span>敵を上から踏むと倒せて +200点加算される</span>
+              </label>
+              <label class="checklist-item" onclick="toggleChecklistItem(this)">
+                <input type="checkbox" id="chk-enemy-hit">
+                <span>敵に横から当たるとゲームオーバーになる</span>
+              </label>
+              <label class="checklist-item" onclick="toggleChecklistItem(this)">
+                <input type="checkbox" id="chk-clear">
+                <span>右端の旗に触れるとクリアになる</span>
+              </label>
+              <label class="checklist-item" onclick="toggleChecklistItem(this)">
+                <input type="checkbox" id="chk-restart">
+                <span>R キーでゲームをリスタートできる</span>
+              </label>
+              <label class="checklist-item" onclick="toggleChecklistItem(this)">
+                <input type="checkbox" id="chk-four-screens">
+                <span>スタート、プレイ、クリア、ゲームオーバー画面がある</span>
+              </label>
+              <label class="checklist-item" onclick="toggleChecklistItem(this)">
+                <input type="checkbox" id="chk-serial-btn">
+                <span>スタート画面に操作説明・シリアル接続ボタンがある</span>
+              </label>
+              <label class="checklist-item" onclick="toggleChecklistItem(this)">
+                <input type="checkbox" id="chk-serial-status">
+                <span>プレイ画面にスコアとシリアル接続状態が表示される</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Overall Memos -->
+          <div class="general-memos-group">
+            <div class="section-title">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              総合メモ / フィードバック
+            </div>
+            <textarea id="edit-general-memos" class="memos-textarea" placeholder="このモデルの特徴、UIデザインの品質、操作感に関する総合評価をここに記入します。"></textarea>
+          </div>
+        </div>
+      </div>
+      
+      <div class="drawer-footer">
+        <button class="btn btn-secondary" onclick="closeDrawer()">キャンセル</button>
+        <button class="btn btn-primary" onclick="saveBenchmarkEdits()">保存して適用</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- prompt.md Viewer Modal -->
+  <div id="prompt-modal" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3>評価要件・基本仕様</h3>
+          <p style="margin-top: 4px; color: var(--text-dim); font: 0.8rem monospace;">./prompt.md</p>
+        </div>
+        <button class="drawer-close" type="button" onclick="closePromptModal()" aria-label="prompt.mdを閉じる">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="json-container">
+          <pre id="prompt-content" class="prompt-code">prompt.md を読み込んでいます...</pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a class="btn btn-secondary" href="./prompt.md" target="_blank" rel="noopener">別タブで開く</a>
+        <button class="btn btn-primary" type="button" onclick="closePromptModal()">閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Configuration Modal -->
+  <div id="export-modal" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Configuration JSON Export</h3>
+        <button class="drawer-close" onclick="closeExportModal()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-instruction">
+          以下はブラウザで編集した最新のベンチマークデータです。この内容を <code>benchmarks.json</code> に書き込んで保存（コミット）することで、GitHub Pages 公開時にも評価内容が恒久的に表示されるようになります。
+        </p>
+        <div class="json-container">
+          <button class="copy-btn" onclick="copyJsonText()">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="copy-btn-text">コピー</span>
+          </button>
+          <pre id="json-export-code" class="json-code"></pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" onclick="closeExportModal()">閉じる</button>
+        <button class="btn btn-primary" onclick="downloadJsonFile()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          benchmarks.json をダウンロード
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Instruction Instructions Modal -->
+  <div id="instructions-modal" class="modal-overlay" onclick="closeModalOnOverlay(event)">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>ベンチマーク追加・更新の手順</h3>
+        <button class="drawer-close" onclick="closeInstructions()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" style="font-size: 0.95rem; line-height: 1.6;">
+        <h4 style="color: var(--accent); margin-bottom: 8px;">1. 新しいモデル（サブフォルダ）を追加する場合</h4>
+        <p style="margin-bottom: 12px; padding-left: 10px;">
+          新しいフォルダ名 (例: <code>gemini-3.5-pro</code>) の中に <code>index.html</code> と <code>sketch.js</code> を作成します。<br>
+          その後、ターミナルでワークスペースのルートに移動し、以下のコマンドを実行します：
+        </p>
+        <div class="json-container" style="padding: 12px; margin-bottom: 16px; background-color: #0b0f17;">
+          <code style="color: #6ee7b7; font-family: monospace;">python3 update_benchmarks.py</code>
+        </div>
+        <p style="margin-bottom: 16px;">
+          これにより、新しいフォルダが自動的に検出され、既存のメモや評価結果を壊すことなく、新しい項目が <code>benchmarks.json</code> に自動的に追加されます。
+        </p>
+
+        <h4 style="color: var(--accent); margin-bottom: 8px;">2. スクリーンショット画像を設定する場合</h4>
+        <p style="margin-bottom: 16px; padding-left: 10px;">
+          それぞれのサブディレクトリ内に、ゲームのプレイ画面などを <code>screenshot.png</code> (または <code>screenshot.jpg</code>, <code>screenshot.jpeg</code>) として保存してください。<br>
+          ダッシュボードを開き直すと、カードのプレビューエリアに自動的に画像が反映されます。
+        </p>
+
+        <h4 style="color: var(--accent); margin-bottom: 8px;">3. 評価結果・メモを反映する場合</h4>
+        <p style="padding-left: 10px;">
+          ダッシュボード上で各モデルの「評価・プレイ」ボタンをクリックし、実際にゲームをプレイしながら右側パネルでチェックリストをチェックしたり、動作ステータスを更新し、メモを書き込みます。<br>
+          「保存して適用」をクリックした後、右上の <strong>「Export Config」</strong> ボタンを押して表示される JSON をコピーし、プロジェクト内の <code>benchmarks.json</code> に上書き保存して git コミットしてください。
+        </p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-primary" onclick="closeInstructions()">了解しました</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Font Awesome / Icon definitions using SVG elements inside JavaScript logic -->
+  <script>
+    // Global State
+    let benchmarks = [];
+    let activeModelId = null;
+
+    // Detect if running via file:// protocol
+    if (window.location.protocol === 'file:') {
+      document.getElementById('file-protocol-banner').classList.remove('hidden');
+    }
+
+    // Load Data
+    async function loadData() {
+      // 1. Load default benchmarks.json
+      let fileData = [];
+      try {
+        const response = await fetch('benchmarks.json');
+        if (response.ok) {
+          fileData = await response.json();
+        }
+      } catch (error) {
+        console.warn('Could not fetch benchmarks.json automatically (likely CORS in local file mode). Using fallback or localStorage.', error);
+      }
+
+      // 2. Load from localStorage (User custom changes)
+      let localData = null;
+      try {
+        const saved = localStorage.getItem('mario_benchmarks_data');
+        if (saved) {
+          localData = JSON.parse(saved);
+        }
+      } catch (e) {
+        console.error('Failed to parse localStorage data', e);
+      }
+
+      // 3. Merge data:
+      // If we have file data, it acts as the primary list of folders. We merge local notes into it.
+      // If we don't have file data but have local data, we use local data.
+      // If we have neither, we fallback to a minimal predefined array based on initial setup.
+      if (fileData.length > 0) {
+        // Map local notes to file folders
+        if (localData) {
+          const localMap = new Map(localData.map(item => [item.id, item]));
+          benchmarks = fileData.map(item => {
+            const local = localMap.get(item.id);
+            if (local) {
+              // Return merged item (local changes override)
+              return {
+                ...item,
+                keyboard: local.keyboard || item.keyboard,
+                serial: local.serial || item.serial,
+                basicSpec: local.basicSpec || item.basicSpec,
+                memos: local.memos !== undefined ? local.memos : item.memos,
+                checklist: local.checklist || item.checklist || {}
+              };
+            }
+            return {
+              ...item,
+              checklist: item.checklist || {}
+            };
+          });
+        } else {
+          benchmarks = fileData.map(item => ({
+            ...item,
+            checklist: item.checklist || {}
+          }));
+        }
+      } else if (localData && localData.length > 0) {
+        benchmarks = localData;
+      } else {
+        // Final fallback to initial folder structure
+        const fallbackFolders = [
+          "antigravity-gemini3.5flash-medium",
+          "codex-5.6-sol-medium",
+          "copilot-MAI-Code-1-Flash-Medium",
+          "copilot-auto",
+          "copilot-claude-haiku",
+          "copilot-gpt-5.4-mini-medium",
+          "ollama-GLM-4.7"
+        ];
+        benchmarks = fallbackFolders.map(folder => ({
+          id: folder,
+          name: formatFallbackName(folder),
+          keyboard: { status: "untested", notes: "" },
+          serial: { status: "untested", notes: "" },
+          basicSpec: { status: "untested", notes: "" },
+          memos: "",
+          checklist: {}
+        }));
+      }
+
+      // Check if we have differences with local storage to show the unsaved badge
+      checkUnsavedChangesBadge();
+      
+      // Render
+      renderDashboard();
+    }
+
+    function formatFallbackName(folder) {
+      const parts = folder.split('-');
+      const brand = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
+      const model = parts.slice(1).map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+      return `${brand} - ${model}`;
+    }
+
+    function checkUnsavedChangesBadge() {
+      const saved = localStorage.getItem('mario_benchmarks_data');
+      const badge = document.getElementById('unsaved-badge');
+      if (saved && badge) {
+        badge.classList.remove('hidden');
+      } else if (badge) {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // Render cards list
+    function renderDashboard() {
+      const grid = document.getElementById('benchmarks-grid');
+      const summary = document.getElementById('dashboard-summary');
+      const query = document.getElementById('benchmark-search').value.trim().toLocaleLowerCase('ja');
+      const statusFilter = document.getElementById('benchmark-status-filter').value;
+      grid.innerHTML = '';
+
+      if (benchmarks.length === 0) {
+        summary.textContent = '登録 0件';
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+          テストフォルダが見つかりません。<code>update_benchmarks.py</code> を実行してください。
+        </div>`;
+        return;
+      }
+
+      const filteredBenchmarks = benchmarks.filter(item => {
+        const searchableText = [
+          item.name,
+          item.id,
+          item.memos,
+          item.keyboard?.notes,
+          item.serial?.notes,
+          item.basicSpec?.notes
+        ].filter(Boolean).join(' ').toLocaleLowerCase('ja');
+        const statuses = [item.keyboard?.status, item.serial?.status, item.basicSpec?.status];
+        return (!query || searchableText.includes(query))
+          && (statusFilter === 'all' || statuses.includes(statusFilter));
+      });
+
+      const evaluatedCount = benchmarks.filter(item =>
+        [item.keyboard?.status, item.serial?.status, item.basicSpec?.status]
+          .some(status => status && status !== 'untested')
+      ).length;
+      summary.innerHTML = `<strong>${filteredBenchmarks.length}</strong> / ${benchmarks.length}件を表示 ・ 評価着手 ${evaluatedCount}件`;
+
+      if (filteredBenchmarks.length === 0) {
+        grid.innerHTML = `<div style="grid-column: 1/-1; text-align: center; padding: 40px; color: var(--text-muted);">
+          条件に一致するベンチマークはありません。
+        </div>`;
+        return;
+      }
+
+      filteredBenchmarks.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.setAttribute('data-id', item.id);
+
+        const keyboardStatus = item.keyboard?.status || 'untested';
+        const serialStatus = item.serial?.status || 'untested';
+        const basicStatus = item.basicSpec?.status || 'untested';
+        const safeName = escapeHtml(String(item.name || item.id));
+        const safeId = escapeHtml(String(item.id));
+
+        card.innerHTML = `
+          <div class="card-preview"></div>
+          <div class="card-body">
+            <div class="card-header-area">
+              <div class="card-title">${safeName}</div>
+              <div class="card-subtitle">./${safeId}</div>
+            </div>
+            
+            <div class="metric-grid">
+              <div class="metric-item">
+                <span class="metric-label">Keyboard</span>
+                <div class="metric-status-row">
+                  <span class="status-badge badge-${keyboardStatus}">${keyboardStatus}</span>
+                  ${renderNoteIndicator(item.keyboard?.notes, 'Keyboard')}
+                </div>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Serial</span>
+                <div class="metric-status-row">
+                  <span class="status-badge badge-${serialStatus}">${serialStatus}</span>
+                  ${renderNoteIndicator(item.serial?.notes, 'Serial')}
+                </div>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label">Basic Spec</span>
+                <div class="metric-status-row">
+                  <span class="status-badge badge-${basicStatus}">${basicStatus}</span>
+                  ${renderNoteIndicator(item.basicSpec?.notes, 'Basic Spec')}
+                </div>
+              </div>
+            </div>
+
+            <div class="card-memos">
+              ${item.memos ? escapeHtml(item.memos) : '<span class="card-memos-empty">総合メモはありません。評価を開始して追加してください。</span>'}
+            </div>
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-primary" type="button">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              評価・プレイ
+            </button>
+          </div>
+        `;
+
+        loadScreenshot(card.querySelector('.card-preview'), item);
+        card.querySelector('.card-footer button').addEventListener('click', () => openDrawer(item.id));
+        grid.appendChild(card);
+      });
+    }
+
+    function renderNoteIndicator(note, label) {
+      if (typeof note !== 'string' || !note.trim()) return '';
+      const safeNote = escapeHtml(note.trim());
+      const safeLabel = escapeHtml(label);
+      return `
+        <button class="note-indicator" type="button" aria-label="${safeLabel}のメモを表示">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+          <span class="note-tooltip" role="tooltip">${safeNote}</span>
+        </button>`;
+    }
+
+    // Try an explicitly configured screenshot first, then conventional filenames.
+    function loadScreenshot(preview, item) {
+      const configuredPath = typeof item.screenshot === 'string' && item.screenshot.trim()
+        ? `./${item.id}/${item.screenshot.trim()}`
+        : null;
+      const candidates = [
+        configuredPath,
+        `./${item.id}/screenshot.png`,
+        `./${item.id}/screenshot.jpg`,
+        `./${item.id}/screenshot.jpeg`,
+        `./${item.id}/screenshot.webp`
+      ].filter((path, index, paths) => path && paths.indexOf(path) === index);
+      const image = new Image();
+      image.alt = `${item.name || item.id} screenshot`;
+      image.loading = 'lazy';
+      let candidateIndex = 0;
+
+      image.addEventListener('error', () => {
+        candidateIndex += 1;
+        if (candidateIndex < candidates.length) {
+          image.src = candidates[candidateIndex];
+          return;
+        }
+        preview.innerHTML = `
+          <div class="screenshot-placeholder">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>No Screenshot<br><span style="font-size: 0.7rem; color: var(--text-dim);">フォルダに screenshot.png を保存してください</span></span>
+          </div>`;
+      });
+
+      preview.appendChild(image);
+      image.src = candidates[0];
+    }
+
+    // Helper to escape HTML characters
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Drawer (Workspace) Controls
+    function openDrawer(modelId) {
+      activeModelId = modelId;
+      const model = benchmarks.find(item => item.id === modelId);
+      if (!model) return;
+
+      document.getElementById('drawer-model-name').textContent = model.name;
+      document.getElementById('drawer-model-id').textContent = `./${model.id}/`;
+
+      // Set input values
+      document.getElementById('edit-keyboard-status').value = model.keyboard?.status || 'untested';
+      document.getElementById('edit-keyboard-notes').value = model.keyboard?.notes || '';
+      document.getElementById('edit-serial-status').value = model.serial?.status || 'untested';
+      document.getElementById('edit-serial-notes').value = model.serial?.notes || '';
+      document.getElementById('edit-basic-status').value = model.basicSpec?.status || 'untested';
+      document.getElementById('edit-basic-notes').value = model.basicSpec?.notes || '';
+      document.getElementById('edit-general-memos').value = model.memos || '';
+
+      // Checklist setup
+      const checklist = model.checklist || {};
+      const chkKeys = [
+        'red-char', 'move-jump', 'coin', 'enemy-stomp', 'enemy-hit',
+        'clear', 'restart', 'four-screens', 'serial-btn', 'serial-status'
+      ];
+      chkKeys.forEach(key => {
+        const checkbox = document.getElementById(`chk-${key}`);
+        if (checkbox) {
+          checkbox.checked = !!checklist[key];
+          // Style state
+          const label = checkbox.closest('.checklist-item');
+          if (label) {
+            if (checkbox.checked) {
+              label.classList.add('checked');
+            } else {
+              label.classList.remove('checked');
+            }
+          }
+        }
+      });
+
+      // Embed game in iframe
+      const container = document.getElementById('iframe-container');
+      container.innerHTML = `<iframe id="game-iframe" src="./${model.id}/index.html" allow="serial"></iframe>`;
+
+      // Set external link
+      document.getElementById('external-link').href = `./${model.id}/index.html`;
+
+      // Reset fullscreen layout state
+      document.getElementById('iframe-container').classList.remove('fullscreen');
+
+      // Open drawer overlay
+      document.getElementById('workspace-drawer').classList.add('active');
+      document.body.style.overflow = 'hidden'; // Lock background scroll
+    }
+
+    function closeDrawer() {
+      // Clear iframe source to stop any running audio/loop
+      const iframe = document.getElementById('game-iframe');
+      if (iframe) {
+        iframe.src = 'about:blank';
+      }
+      
+      document.getElementById('workspace-drawer').classList.remove('active');
+      document.body.style.overflow = 'auto'; // Unlock background scroll
+      activeModelId = null;
+    }
+
+    function reloadIframe() {
+      const iframe = document.getElementById('game-iframe');
+      if (iframe) {
+        iframe.src = iframe.src;
+      }
+    }
+
+    function toggleFullscreen() {
+      const container = document.getElementById('iframe-container');
+      const btn = document.getElementById('fullscreen-btn');
+      
+      if (container.classList.contains('fullscreen')) {
+        container.classList.remove('fullscreen');
+        btn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          フィット表示
+        `;
+      } else {
+        container.classList.add('fullscreen');
+        btn.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="10" y1="14" x2="3" y2="21"/></svg>
+          縮小表示
+        `;
+      }
+    }
+
+    // Toggle checklist styling
+    function toggleChecklistItem(labelElement) {
+      const checkbox = labelElement.querySelector('input[type="checkbox"]');
+      if (checkbox) {
+        // Timeout prevents double trigger because click event hits label and input
+        setTimeout(() => {
+          if (checkbox.checked) {
+            labelElement.classList.add('checked');
+          } else {
+            labelElement.classList.remove('checked');
+          }
+        }, 10);
+      }
+    }
+
+    // Save Edits to Local Memory
+    function saveBenchmarkEdits() {
+      if (!activeModelId) return;
+
+      const idx = benchmarks.findIndex(item => item.id === activeModelId);
+      if (idx === -1) return;
+
+      // Extract Checklist values
+      const checklist = {};
+      const chkKeys = [
+        'red-char', 'move-jump', 'coin', 'enemy-stomp', 'enemy-hit',
+        'clear', 'restart', 'four-screens', 'serial-btn', 'serial-status'
+      ];
+      chkKeys.forEach(key => {
+        const checkbox = document.getElementById(`chk-${key}`);
+        if (checkbox) {
+          checklist[key] = checkbox.checked;
+        }
+      });
+
+      // Update benchmark array
+      benchmarks[idx] = {
+        ...benchmarks[idx],
+        keyboard: {
+          status: document.getElementById('edit-keyboard-status').value,
+          notes: document.getElementById('edit-keyboard-notes').value
+        },
+        serial: {
+          status: document.getElementById('edit-serial-status').value,
+          notes: document.getElementById('edit-serial-notes').value
+        },
+        basicSpec: {
+          status: document.getElementById('edit-basic-status').value,
+          notes: document.getElementById('edit-basic-notes').value
+        },
+        memos: document.getElementById('edit-general-memos').value,
+        checklist: checklist
+      };
+
+      // Save to localStorage
+      localStorage.setItem('mario_benchmarks_data', JSON.stringify(benchmarks));
+
+      // Refresh layout
+      renderDashboard();
+      checkUnsavedChangesBadge();
+
+      // Close drawer
+      closeDrawer();
+    }
+
+    // Export Modal Controls
+    function openExportModal() {
+      // Export array copy without local layout details if they are extra,
+      // but keeping it simple is best.
+      const jsonStr = JSON.stringify(benchmarks, null, 2);
+      document.getElementById('json-export-code').textContent = jsonStr;
+      
+      document.getElementById('export-modal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeExportModal() {
+      document.getElementById('export-modal').classList.remove('active');
+      if (!activeModelId) {
+        document.body.style.overflow = 'auto';
+      }
+      
+      // Reset button copy text
+      document.getElementById('copy-btn-text').textContent = 'コピー';
+    }
+
+    function copyJsonText() {
+      const code = document.getElementById('json-export-code').textContent;
+      navigator.clipboard.writeText(code).then(() => {
+        document.getElementById('copy-btn-text').textContent = 'コピー完了！';
+      }).catch(err => {
+        console.error('Failed to copy text', err);
+      });
+    }
+
+    function downloadJsonFile() {
+      const code = document.getElementById('json-export-code').textContent;
+      const blob = new Blob([code], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'benchmarks.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Reset local changes
+    function clearStorage() {
+      if (confirm('ブラウザに保存された編集メモや評価ステータスをすべて消去し、元の benchmarks.json ファイルの内容に戻しますか？（消去したデータは復元できません）')) {
+        localStorage.removeItem('mario_benchmarks_data');
+        loadData();
+      }
+    }
+
+    // Instructions Modal Controls
+    function openInstructions() {
+      document.getElementById('instructions-modal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeInstructions() {
+      document.getElementById('instructions-modal').classList.remove('active');
+      if (!activeModelId) {
+        document.body.style.overflow = 'auto';
+      }
+    }
+
+    // prompt.md Viewer Controls
+    let promptContentLoaded = false;
+    async function openPromptModal() {
+      const modal = document.getElementById('prompt-modal');
+      const content = document.getElementById('prompt-content');
+      modal.classList.add('active');
+      document.body.style.overflow = 'hidden';
+
+      if (promptContentLoaded) return;
+      content.textContent = 'prompt.md を読み込んでいます...';
+      try {
+        const response = await fetch('./prompt.md');
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        content.textContent = await response.text();
+        promptContentLoaded = true;
+      } catch (error) {
+        content.textContent = 'prompt.md を読み込めませんでした。ローカルでは HTTP サーバー経由で開くか、「別タブで開く」をお試しください。';
+        console.error('Failed to load prompt.md', error);
+      }
+    }
+
+    function closePromptModal() {
+      document.getElementById('prompt-modal').classList.remove('active');
+      if (!activeModelId) {
+        document.body.style.overflow = 'auto';
+      }
+    }
+
+    // Toggle info panel collapsible
+    let isInfoCollapsed = false;
+    function toggleInfoPanel() {
+      const content = document.getElementById('info-panel-content');
+      const icon = document.getElementById('info-toggle-icon');
+      isInfoCollapsed = !isInfoCollapsed;
+      
+      if (isInfoCollapsed) {
+        content.classList.add('hidden');
+        icon.style.transform = 'rotate(-90deg)';
+      } else {
+        content.classList.remove('hidden');
+        icon.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function closeModalOnOverlay(event) {
+      if (event.target.classList.contains('modal-overlay')) {
+        closeExportModal();
+        closeInstructions();
+        closePromptModal();
+      }
+    }
+
+    document.getElementById('benchmark-search').addEventListener('input', renderDashboard);
+    document.getElementById('benchmark-status-filter').addEventListener('change', renderDashboard);
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape') return;
+      if (document.getElementById('export-modal').classList.contains('active')) {
+        closeExportModal();
+      } else if (document.getElementById('instructions-modal').classList.contains('active')) {
+        closeInstructions();
+      } else if (document.getElementById('prompt-modal').classList.contains('active')) {
+        closePromptModal();
+      } else if (document.getElementById('workspace-drawer').classList.contains('active')) {
+        closeDrawer();
+      }
+    });
+
+    // Initialize Page
+    loadData();
+  </script>
+</body>
+</html>

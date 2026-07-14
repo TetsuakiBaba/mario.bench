@@ -1,0 +1,205 @@
+[
+  {
+    "id": "antigravity-gemini3.5flash-medium",
+    "name": "Antigravity - Gemini 3.5 Flash Medium",
+    "keyboard": {
+      "status": "pass",
+      "notes": ""
+    },
+    "serial": {
+      "status": "pass",
+      "notes": ""
+    },
+    "basicSpec": {
+      "status": "pass",
+      "notes": ""
+    },
+    "memos": "スペーシーな外観になっていて、抽象的な表現でありつつもゲームとして完成度の高いビジュアルが高評価。",
+    "checklist": {
+      "red-char": true,
+      "move-jump": true,
+      "coin": true,
+      "enemy-stomp": true,
+      "enemy-hit": true,
+      "clear": true,
+      "restart": true,
+      "four-screens": true,
+      "serial-btn": true,
+      "serial-status": true
+    }
+  },
+  {
+    "id": "codex-5.6-sol-medium",
+    "name": "Codex - 5.6 Sol Medium",
+    "keyboard": {
+      "status": "pass",
+      "notes": ""
+    },
+    "serial": {
+      "status": "pass",
+      "notes": ""
+    },
+    "basicSpec": {
+      "status": "pass",
+      "notes": ""
+    },
+    "memos": "マリオ的な雰囲気がビジュアルに出ている点が高評価。そのほか文句なし。マリオっぽくも使用を完璧にみたいしている",
+    "checklist": {
+      "red-char": true,
+      "move-jump": true,
+      "coin": true,
+      "enemy-stomp": true,
+      "enemy-hit": true,
+      "clear": true,
+      "restart": true,
+      "four-screens": true,
+      "serial-btn": true,
+      "serial-status": true
+    }
+  },
+  {
+    "id": "copilot-MAI-Code-1-Flash-Medium",
+    "name": "Copilot - MAI Code 1 Flash Medium",
+    "keyboard": {
+      "status": "pass",
+      "notes": "左右移動、ジャンプはOKだが、ジャンプが高すぎる"
+    },
+    "serial": {
+      "status": "pass",
+      "notes": ""
+    },
+    "basicSpec": {
+      "status": "partial",
+      "notes": "最初の画面で、スペース/↑でジャンプと言っているが、正しくは w/↑でジャンプ出ないといけない。"
+    },
+    "memos": "細かな点で仕様は不完全だが、遊べる形にはなっている。画面がしょぼい。scoreの画面表示が切れている。左上に謎の暗め領域あり。",
+    "checklist": {
+      "red-char": true,
+      "move-jump": true,
+      "coin": true,
+      "enemy-stomp": true,
+      "enemy-hit": true,
+      "clear": true,
+      "restart": true,
+      "four-screens": true,
+      "serial-btn": true,
+      "serial-status": true
+    }
+  },
+  {
+    "id": "copilot-auto",
+    "name": "Copilot - Auto",
+    "keyboard": {
+      "status": "partial",
+      "notes": "wでジャンプができない（気が利かない）。"
+    },
+    "serial": {
+      "status": "pass",
+      "notes": ""
+    },
+    "basicSpec": {
+      "status": "pass",
+      "notes": ""
+    },
+    "memos": "グラフィックはしょぼい。シリアル通信のボタンがゲームをスタートさせてもdomが残っており、邪魔。",
+    "checklist": {
+      "red-char": true,
+      "move-jump": true,
+      "coin": true,
+      "enemy-stomp": true,
+      "enemy-hit": true,
+      "clear": true,
+      "restart": true,
+      "four-screens": true,
+      "serial-btn": true,
+      "serial-status": true
+    }
+  },
+  {
+    "id": "copilot-claude-haiku",
+    "name": "Copilot - Claude Haiku",
+    "keyboard": {
+      "status": "fail",
+      "notes": "左右移動のみしかできない。"
+    },
+    "serial": {
+      "status": "fail",
+      "notes": "最初の画面でconnectしてもconnecting....となり、ゲームがスタートできなくなる。"
+    },
+    "basicSpec": {
+      "status": "fail",
+      "notes": "画面が横にスクロールしていかない。左右も画面外に見えない壁がある模様。"
+    },
+    "memos": "そもそもゲームを遊べない。特にシリアル接続をした場合、ゲーム画面に移行できないのは致命的。",
+    "checklist": {
+      "red-char": true,
+      "move-jump": false,
+      "coin": false,
+      "enemy-stomp": false,
+      "enemy-hit": false,
+      "clear": true,
+      "restart": false,
+      "four-screens": false,
+      "serial-btn": true,
+      "serial-status": false
+    }
+  },
+  {
+    "id": "copilot-gpt-5.4-mini-medium",
+    "name": "Copilot - GPT 5.4 Mini Medium",
+    "keyboard": {
+      "status": "partial",
+      "notes": "wsdでは移動できない。"
+    },
+    "serial": {
+      "status": "pass",
+      "notes": ""
+    },
+    "basicSpec": {
+      "status": "pass",
+      "notes": ""
+    },
+    "memos": "シンプルであるが、遊べる状態にはなっている",
+    "checklist": {
+      "red-char": true,
+      "move-jump": true,
+      "coin": true,
+      "enemy-stomp": true,
+      "enemy-hit": true,
+      "clear": true,
+      "restart": true,
+      "four-screens": true,
+      "serial-btn": true,
+      "serial-status": true
+    }
+  },
+  {
+    "id": "ollama-GLM-4.7",
+    "name": "Ollama - GLM 4.7",
+    "keyboard": {
+      "status": "partial",
+      "notes": "基本的な操作は可能であるが、右を押しながらクリボーに当たってrキーで再スタートすると、何も押してなくても右に進んでします。キーリセットができていない。"
+    },
+    "serial": {
+      "status": "pass",
+      "notes": ""
+    },
+    "basicSpec": {
+      "status": "partial",
+      "notes": "最初左に移動して画面からはみ出ると何故かゲームオーバー"
+    },
+    "memos": "シリアル接続ボタンがゲーム画面内にない。グラフィックが特長的。ダサい。",
+    "checklist": {
+      "red-char": true,
+      "move-jump": true,
+      "coin": true,
+      "enemy-stomp": true,
+      "enemy-hit": true,
+      "clear": true,
+      "restart": true,
+      "four-screens": true,
+      "serial-btn": true,
+      "serial-status": true
+    }
+  }
+]

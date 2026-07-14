@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>マリオ風アクションゲーム</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/TetsuakiBaba/p5.serial@main/p5.serial.js"></script>
+    <script src="sketch.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #333;
+            font-family: Arial, sans-serif;
+        }
+        #sketch-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        #serial-connect {
+            margin-top: 10px;
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+        }
+        #serial-connect:hover {
+            background-color: #45a049;
+        }
+        #serial-connect:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <div id="sketch-container">
+        <button id="serial-connect">シリアル接続</button>
+    </div>
+    <script>
+        const connectButton = document.getElementById('serial-connect');
+        connectButton.addEventListener('click', async () => {
+            if (typeof connectSerial === 'function') {
+                await connectSerial();
+            }
+        });
+    </script>
+</body>
+</html>

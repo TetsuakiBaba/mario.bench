@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEON CHIP RUNNER - Web Serial Mario Game</title>
+  <link rel="stylesheet" href="index.css">
+  <!-- p5.js Core -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.js"></script>
+  <!-- TetsuakiBaba p5.serial library -->
+  <script src="https://cdn.jsdelivr.net/gh/TetsuakiBaba/p5.serial@main/p5.serial.js"></script>
+</head>
+<body>
+
+  <h1>NEON CHIP RUNNER</h1>
+
+  <main class="dashboard">
+    <!-- Left Section: Game Screen and Status -->
+    <div class="card">
+      <div class="connection-panel">
+        <div class="status-indicator">
+          <div id="status-dot" class="status-dot"></div>
+          <span id="status-text" class="status-text">DISCONNECTED</span>
+        </div>
+        <button id="btn-connect" class="btn-connect" onclick="initiateSerialConnection()">シリアル接続</button>
+      </div>
+
+      <div id="canvas-container">
+        <!-- p5.js Canvas will be mounted here -->
+      </div>
+    </div>
+
+    <!-- Right Section: Details & Logs -->
+    <div class="side-panel">
+      <!-- Controls Card -->
+      <div class="card">
+        <h2 class="card-title">CONTROLS</h2>
+        <div class="controls-info">
+          <p><strong>キーボード操作:</strong></p>
+          <p><span class="key-badge">←</span> <span class="key-badge">→</span> : 左右移動</p>
+          <p><span class="key-badge">Space</span> / <span class="key-badge">↑</span> : ジャンプ</p>
+          <p><span class="key-badge">R</span> : ゲームリスタート</p>
+          
+          <hr style="margin: 0.8rem 0; border: 0; border-top: 1px solid var(--border-color);">
+          
+          <p><strong>Arduino操作:</strong></p>
+          <p>Joystick (A0) で左右移動</p>
+          <p>Button (D6) でジャンプ</p>
+        </div>
+      </div>
+
+      <!-- Wiring / Specs Card -->
+      <div class="card">
+        <h2 class="card-title">ARDUINO WIRING</h2>
+        <ul class="wire-list">
+          <li>A0 Pin: <span>Joystick X-axis</span></li>
+          <li>D6 Pin: <span>Jump Button</span></li>
+          <li>Baudrate: <span>115200 bps</span></li>
+          <li>Output: <span>"left,right,jump"</span></li>
+        </ul>
+      </div>
+
+      <!-- Log Terminal Card -->
+      <div class="card">
+        <h2 class="card-title">SERIAL CONSOLE</h2>
+        <div id="console-log" class="console-log">Waiting for connection...</div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <p>NEON CHIP RUNNER Prototype &copy; 2026. Powered by p5.js and Web Serial API.</p>
+  </footer>
+
+  <!-- Include game script -->
+  <script src="sketch.js"></script>
+</body>
+</html>

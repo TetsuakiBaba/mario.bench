@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Red Cap Adventure</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --ink: #fff7da;
+        --red: #e6382d;
+        --red-dark: #9f1f1c;
+        --gold: #ffd447;
+        --navy: #17233e;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        overflow: hidden;
+        background: #0e1628;
+        font-family: "Arial Rounded MT Bold", "Hiragino Maru Gothic ProN", system-ui, sans-serif;
+      }
+
+      body {
+        display: grid;
+        place-items: center;
+        padding: 18px;
+      }
+
+      #game-shell {
+        position: relative;
+        width: min(960px, calc(100vw - 36px));
+        aspect-ratio: 16 / 9;
+        overflow: hidden;
+        border: 5px solid #fff7da;
+        border-radius: 18px;
+        background: #79c8ff;
+        box-shadow: 0 18px 55px #0008, 0 0 0 4px #17233e;
+      }
+
+      canvas {
+        display: block;
+        width: 100% !important;
+        height: 100% !important;
+      }
+
+      #serial-button {
+        position: absolute;
+        left: 50%;
+        bottom: 11%;
+        translate: -50% 0;
+        z-index: 5;
+        min-width: 210px;
+        padding: 13px 22px;
+        border: 3px solid var(--ink);
+        border-radius: 999px;
+        color: var(--ink);
+        background: var(--red);
+        box-shadow: 0 5px 0 var(--red-dark);
+        font: 700 16px/1 system-ui, sans-serif;
+        cursor: pointer;
+        transition: translate 100ms ease, box-shadow 100ms ease, background 150ms ease;
+      }
+
+      #serial-button:hover { background: #fa4d40; }
+      #serial-button:active { translate: -50% 4px; box-shadow: 0 1px 0 var(--red-dark); }
+      #serial-button.connected { background: #218c5b; box-shadow: 0 5px 0 #12613d; }
+      #serial-button[hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <main id="game-shell" aria-label="Red Cap Adventure game"></main>
+
+    <script src="https://cdn.jsdelivr.net/npm/p5@1.11.8/lib/p5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/gh/TetsuakiBaba/p5.serial@main/p5.serial.js"></script>
+    <script src="sketch.js"></script>
+  </body>
+</html>
